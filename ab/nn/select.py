@@ -273,44 +273,46 @@ from scipy.stats import t as t_dist
 # else below is machinery one of those two calls, and is free to change.
 __all__ = ["select", "score"]
 
-MIN_FIT = 3         # 3 parameters need 3 points
-F_TESTABLE = 4      # the nested F-test needs n >= 4
+MIN_FIT = 3  # 3 parameters need 3 points
+F_TESTABLE = 4  # the nested F-test needs n >= 4
 SPAN_MIN = math.log(1.5)
 LN2 = math.log(2.0)
 LAM_HI = 1e6
 COLS = ("name", "accuracy", "resource")
 MARG_MIN_PTS = MIN_FIT  # 3 parameters need 3 points, no more, no less
-BOOT_SKIP_N = 50        # at or above this many front points the Jacobian
-                        # interval matches the bootstrap to 4 decimals, so
-                        # the bootstrap is skipped (measured: 1.00x width at
-                        # n=50, and it is WRONG below ~20 where the eps_inf
-                        # bound binds, which is why it is kept there)
-MARG_MIN_SPAN = 0.5     # but they need real range in log-resource: a divided
-                        # difference over a vanishing span is noise divided
-                        # by nothing (Paper 2, script 144)
-CURV_TOL = 1e-9         # how large the curvature must be, relative to the
-                        # slope over the same span, before it counts as
-                        # curvature at all rather than rounding noise in a
-                        # straight log-log frontier
-JET_MIN_NODES = 2       # a single triple fixes a price it cannot check: the
-                        # quote is one first difference, with nothing to
-                        # compare it against and no way to place the
-                        # operating point.  alpha/2 through three points is
-                        # no better -- zero residual, pure interpolation --
-                        # so neither is well founded and the jet does not
-                        # displace it there.  Below this the jet is REPORTED
-                        # and not used.
-JET_ANGLE_TOL = math.log(3.0)   # how near N_eff = 1 a triple must read before
-                                # it is called the operating point; one factor
-                                # of three either way, because N_eff is a
-                                # ratio of second differences and the paper
-                                # measures it as noise-dominated on published
-                                # windows
-REGRET_GRID = 601       # prices sampled across the supported range when the
-                        # worst-case regret is taken; the envelope is
-                        # piecewise linear in lambda, so the sup is attained
-                        # at a breakpoint and the grid only has to resolve
-                        # which one
+BOOT_SKIP_N = 50  # at or above this many front points the Jacobian
+# interval matches the bootstrap to 4 decimals, so
+# the bootstrap is skipped (measured: 1.00x width at
+# n=50, and it is WRONG below ~20 where the eps_inf
+# bound binds, which is why it is kept there)
+MARG_MIN_SPAN = 0.5  # but they need real range in log-resource: a divided
+# difference over a vanishing span is noise divided
+# by nothing (Paper 2, script 144)
+CURV_TOL = 1e-9  # how large the curvature must be, relative to the
+# slope over the same span, before it counts as
+# curvature at all rather than rounding noise in a
+# straight log-log frontier
+JET_MIN_NODES = 2  # a single triple fixes a price it cannot check: the
+# quote is one first difference, with nothing to
+# compare it against and no way to place the
+# operating point.  alpha/2 through three points is
+# no better -- zero residual, pure interpolation --
+# so neither is well founded and the jet does not
+# displace it there.  Below this the jet is REPORTED
+# and not used.
+JET_ANGLE_TOL = math.log(3.0)  # how near N_eff = 1 a triple must read before
+# it is called the operating point; one factor
+# of three either way, because N_eff is a
+# ratio of second differences and the paper
+# measures it as noise-dominated on published
+# windows
+REGRET_GRID = 601  # prices sampled across the supported range when the
+
+
+# worst-case regret is taken; the envelope is
+# piecewise linear in lambda, so the sup is attained
+# at a breakpoint and the grid only has to resolve
+# which one
 
 
 # ======================================================== input adapters ====
@@ -431,14 +433,16 @@ def envelope(df, axis="resource"):
     for ln in ded:
         while hull:
             if hull[-1][0] == ln[0]:
-                hull.pop(); continue
+                hull.pop();
+                continue
             if len(hull) >= 2 and cross(hull[-1], ln) <= cross(hull[-2],
                                                                hull[-1]):
-                hull.pop(); continue
+                hull.pop();
+                continue
             break
         hull.append(ln)
     bnds = [cross(hull[i], hull[i + 1]) for i in range(len(hull) - 1)]
-    rows, lo = [], 0.0            # a negative price is not a price
+    rows, lo = [], 0.0  # a negative price is not a price
     for i, ln in enumerate(hull):
         hi = bnds[i] if i < len(bnds) else LAM_HI
         if hi > lo:
@@ -673,7 +677,7 @@ def knee_regret(df, axis, fit, lam):
     if not (c > 0 and al > 0) or lam is None:
         return nan, nan, nan
     beta = float(lam) / float(al)
-    if not (0.0 < beta < 1.0):          # no interior optimum at this price
+    if not (0.0 < beta < 1.0):  # no interior optimum at this price
         return nan, nan, nan
     col = "x__" + axis
     x = (df[col].to_numpy(float) if col in df
@@ -685,7 +689,7 @@ def knee_regret(df, axis, fit, lam):
         return nan, nan, nan
     with np.errstate(divide="ignore", invalid="ignore"):
         short = np.log(eps / eps_f)
-    x_star = math.log(c / e_inf) / al                  # eps_f(x*) = 2 eps_inf
+    x_star = math.log(c / e_inf) / al  # eps_f(x*) = 2 eps_inf
     v = al * (x - x_star)
     # p = 1/(1+e^v) and 1-p = 1/(1+e^-v), written through logaddexp so that
     # neither tail underflows: KL(beta||p) = -H(beta) - b ln p - (1-b) ln(1-p)
@@ -718,7 +722,8 @@ def marginal_curve(df, axis):
     for x, e in zip(srt["x__" + axis], srt["eps"]):
         if e < best:
             best = e
-            xs.append(float(x)); ls.append(math.log(float(e)))
+            xs.append(float(x));
+            ls.append(math.log(float(e)))
     return np.array(xs), np.array(ls)
 
 
@@ -903,7 +908,7 @@ def minimax_band(df, axes, grid, sig):
     matrix the rank spread uses, so this adds no measurable time.
     """
     names = df["name"].to_numpy()
-    S = sigma_matrix(df, grid, axes)                       # K x G
+    S = sigma_matrix(df, grid, axes)  # K x G
     reg = (S.max(axis=0)[None, :] - S).max(axis=1)
     regret = {n: float(v) for n, v in zip(names, reg)}
     band = list(dict.fromkeys(names[S.argmax(axis=0)]))
@@ -911,6 +916,7 @@ def minimax_band(df, axes, grid, sig):
     pick = min(pool, key=lambda n: (regret[n], -sig.get(n, -np.inf), n))
     return {"band": band, "regret": regret, "pick": pick,
             "pick_regret": regret[pick], "n_grid": len(grid)}
+
 
 def axis_price(df, axis, alpha=0.05, boot=400, seed=0, p_floor=0.05,
                aicc_k="with-variance", jet_price=True):
@@ -966,7 +972,7 @@ def axis_price(df, axis, alpha=0.05, boot=400, seed=0, p_floor=0.05,
         lt_star = math.log(c_s / e_inf) / al
         t_star = math.exp(lt_star) if lt_star < 709.0 else float("inf")
     elif e_inf > 0:
-        t_star = 0.0                      # a flat curve: no knee above zero
+        t_star = 0.0  # a flat curve: no knee above zero
     else:
         t_star = float("inf")
     spans = bool(t.min() <= t_star <= t.max())
@@ -1032,7 +1038,7 @@ def axis_price(df, axis, alpha=0.05, boot=400, seed=0, p_floor=0.05,
         return out
     if not boot:
         return out
-    if n >= BOOT_SKIP_N:                       # the free interval suffices
+    if n >= BOOT_SKIP_N:  # the free interval suffices
         ci = asym_alpha_ci(sat, n, alpha)
         if ci is not None:
             out["lambda_low"], out["lambda_high"] = ci[0] / 2, ci[1] / 2
@@ -1124,7 +1130,7 @@ def rank_frame(df, res, lam, grid, axes=("resource",), regret=None,
         # score, sigma, eps_eff, the sort and `rank` all come from charge() --
         # the same call score() makes, so the two cannot disagree.
         out = charge(df, lam, axes)
-        S = sigma_matrix(out, grid, axes)                # K x G
+        S = sigma_matrix(out, grid, axes)  # K x G
         ranks = (-S).argsort(axis=0).argsort(axis=0) + 1  # rank per column
         lo, hi = ranks.min(axis=1), ranks.max(axis=1)
 
@@ -1447,7 +1453,7 @@ def select(df, alpha=0.05, boot=400, seed=0, aicc_k="with-variance",
     wset = list(dict.fromkeys(front["name"].to_numpy()[Sg.argmax(axis=0)]))
     xw = front.loc[front["name"] == win, ["x__" + a for a in axes]].to_numpy()
     xr = front.loc[front["name"] == runner,
-                   ["x__" + a for a in axes]].to_numpy()
+    ["x__" + a for a in axes]].to_numpy()
     sep = float(np.max(np.abs(xw - xr)))
     reg = 0.0
     if not multi:
@@ -1553,9 +1559,9 @@ def select(df, alpha=0.05, boot=400, seed=0, aicc_k="with-variance",
             margin_nats=float(sig[pick] - sig[best_other]),
             tiebreak=tiebreak)
         xw = cands.loc[cands["name"] == pick,
-                       ["x__" + a for a in axes]].to_numpy()
+        ["x__" + a for a in axes]].to_numpy()
         xr = cands.loc[cands["name"] == best_other,
-                       ["x__" + a for a in axes]].to_numpy()
+        ["x__" + a for a in axes]].to_numpy()
         sp = float(np.max(np.abs(xw - xr))) if len(xw) and len(xr) else sep
         res["winner"].update(log_resource_separation=sp,
                              resolved=bool(sp >= SPAN_MIN))
@@ -1580,7 +1586,7 @@ def select(df, alpha=0.05, boot=400, seed=0, aicc_k="with-variance",
                 sigma_matrix(front, [sub], axes)[:, 0].argmax()]
             drops.append({"dropped_axis": a,
                           "cost_share": abs(lam[a] * front["x__" + a].mean())
-                          / tot,
+                                        / tot,
                           "pick_with": win, "pick_without": pick,
                           "decision_changes": bool(pick != win)})
         res["axis_drop"] = pd.DataFrame(drops)
@@ -1644,7 +1650,7 @@ def score(df, price, name_col="name", acc_col="accuracy", res_col="resource"):
     the price used is in .attrs["price"].  Raises ValueError for missing
     columns or a price it cannot use.
     """
-    if isinstance(price, dict) and "rate" in price:          # select() result
+    if isinstance(price, dict) and "rate" in price:  # select() result
         rate = price.get("rate") or {}
         price = rate.get("per_axis") or rate.get("lambda")
         if price is None:
@@ -1692,9 +1698,10 @@ def _parse_price(values, axes):
         price[axis.strip()] = float(lam)
     return price
 
+
 # ================================================================ render ====
-RED = "\033[1;31m"                        # problems only
-GRN = "\033[38;2;46;139;87m"              # #2E8B57, the answer
+RED = "\033[1;31m"  # problems only
+GRN = "\033[38;2;46;139;87m"  # #2E8B57, the answer
 OFF = "\033[0m"
 
 
@@ -1819,7 +1826,7 @@ def render(r, color=True):
             al = ("    --  " if q["alpha"] is None or pd.isna(q["alpha"])
                   else f"{q['alpha']:>8.4f}")
             fp = ("      --  " if q["floor_p"] is None
-                  or pd.isna(q["floor_p"]) else f"{q['floor_p']:>10.3g}")
+                                  or pd.isna(q["floor_p"]) else f"{q['floor_p']:>10.3g}")
             L.append(f"  {q['axis']:<18}{lm}{iv}{al}{fp}"
                      f"{int(q['n_marginal']):>5}{q['log_span']:>7.2f}  "
                      f"{q['provenance']}")
@@ -2050,8 +2057,7 @@ def render(r, color=True):
     return "\n".join(L)
 
 
-# =================================================================== cli ====
-if __name__ == "__main__":
+def main():
     ap = argparse.ArgumentParser(
         description="Select the best model from (accuracy, resource) alone.")
     ap.add_argument("inputs", nargs="*", metavar="NAME,ACC,P1[,P2,...]",
@@ -2114,7 +2120,7 @@ if __name__ == "__main__":
         ap.error("unrecognized arguments: " + " ".join(rest))
 
     specs = [x for x in args.inputs if "," in x] + stray + list(args.model
-                                                               or [])
+                                                                or [])
     files = [x for x in args.inputs if "," not in x]
     if len(files) > 1:
         ap.error(f"give at most one CSV path, got {len(files)}: "
@@ -2163,3 +2169,8 @@ if __name__ == "__main__":
             sys.stdout if args.out_csv == "-" else args.out_csv, index=False)
     sys.exit({"selected": 0, "unverified": 1, "no_floor": 1, "no_rate": 1,
               "bad_input": 2}[outcome["status"]])
+
+# =================================================================== cli ====
+
+if __name__ == "__main__":
+    main()
