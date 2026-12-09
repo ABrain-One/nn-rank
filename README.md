@@ -13,7 +13,7 @@ argument is `--alpha`, a coverage convention.
 
 1. [Overview](#-overview)
 2. [Installation](#create-and-activate-a-virtual-environment-recommended)
-3. [Usage examples](#usage-examples) and [options](#flags)
+3. [Usage examples](#usage-examples) and [flags](#flags)
 4. [Use as an API](#use-as-an-api)
 5. [The score](#the-score)
 6. [Verdict, band and regret](#read-the-verdict-before-the-ranking)
