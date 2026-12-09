@@ -13,7 +13,7 @@ argument is `--alpha`, a coverage convention.
 
 1. [Overview](#-overview)
 2. [Installation](#create-and-activate-a-virtual-environment-recommended)
-3. [Usage examples](#usage-examples) and [options](#other-options)
+3. [Usage examples](#usage-examples) and [options](#flags)
 4. [Use as an API](#use-as-an-api)
 5. [The score](#the-score)
 6. [Verdict, band and regret](#read-the-verdict-before-the-ranking)
@@ -34,7 +34,7 @@ Higher `score` is better, and it depends only on the model's own accuracy and re
 
 **Key properties**
 
-- **No hand-tuned weights.** No price, grain or chance level is declared; the only argument is the coverage convention [`--alpha`](#other-options).
+- **No hand-tuned weights.** No price, grain or chance level is declared; the only argument is the coverage convention [`--alpha`](#flags).
 - **Multi-resource.** One or several resources (time, FLOPs, params, size, energy) are priced simultaneously, see [usage examples](#usage-examples).
 - **Honest verdicts.** Each run reports `USABLE`, `UNVERIFIED` or `UNUSABLE`, see [Read the verdict](#read-the-verdict-before-the-ranking).
 - **Robust selection.** Ties are reported as a [band](#the-optimum-is-a-band-not-a-point) of candidates and broken by minimax regret, not by an arbitrary pick.
@@ -100,7 +100,7 @@ A CSV works too, with headers guessed or named:
 python -m ab.nn.select models.csv --rank --acc-col top1 --res-col latency_ms --res-col params_M
 ```
 
-### Other options
+### Flags
 
 | flag | effect |
 |---|---|
