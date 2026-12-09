@@ -9,6 +9,41 @@ accuracy and cost is derived from the candidates' own frontier.
 Nothing is declared by hand — no price, no grain, no chance level. The only
 argument is `--alpha`, a coverage convention.
 
+**Contents**
+
+1. [Overview](#-overview)
+2. [Installation](#create-and-activate-a-virtual-environment-recommended)
+3. [Usage examples](#usage-examples) and [options](#other-options)
+4. [Use as an API](#use-as-an-api)
+5. [The score](#the-score)
+6. [Verdict, band and regret](#read-the-verdict-before-the-ranking)
+7. [How many models are needed](#how-many-models-are-needed)
+8. [Citation](#citation)
+
+**Links:** [GitHub](https://github.com/ABrain-One/nn-rank) · [PyPI: nn-rank](https://pypi.python.org/pypi/nn-rank) · [PyPI: ai-rank](https://pypi.python.org/pypi/ai-rank) · [SSRN paper](https://doi.org/10.2139/ssrn.7683960) · [arXiv paper](https://arxiv.org/abs/2611.23324)
+
+## 📖 Overview
+
+Choosing a neural network is rarely a question of accuracy alone: every gain in quality is paid for in latency, FLOPs, parameters, memory or energy. Leaderboards usually resolve this with an arbitrary weighted sum or a Pareto plot that never yields a single answer. **AI Ranking** resolves it from the data itself.
+
+**Approach.** The candidates' own accuracy–resource frontier is used to derive the exchange rate (the *price* `lambda`) between error and cost. Each model is then charged for the resources it spends:
+
+`eps_eff = (1 - accuracy) * prod(resource ** lambda)`, `score = 1 / (1 + eps_eff)`
+
+Higher `score` is better, and it depends only on the model's own accuracy and resources. The theory is described in [Frontier-Based AI Model Selection](https://doi.org/10.2139/ssrn.7683960) and [Multiresource Frontier](https://arxiv.org/abs/2611.23324).
+
+**Key properties**
+
+- **No hand-tuned weights.** No price, grain or chance level is declared; the only argument is the coverage convention [`--alpha`](#other-options).
+- **Multi-resource.** One or several resources (time, FLOPs, params, size, energy) are priced simultaneously, see [usage examples](#usage-examples).
+- **Honest verdicts.** Each run reports `USABLE`, `UNVERIFIED` or `UNUSABLE`, see [Read the verdict](#read-the-verdict-before-the-ranking).
+- **Robust selection.** Ties are reported as a [band](#the-optimum-is-a-band-not-a-point) of candidates and broken by minimax regret, not by an arbitrary pick.
+- **Comparable scores.** Adding or removing other models never changes a model's [score](#the-score), so scores are comparable across runs and published tables.
+- **Diagnostic regret.** A model's loss is split into *shortfall* and *displacement*, see [Why a model loses](#why-a-model-loses-the-regret-splits-in-two).
+- **Fast.** 20,000 models are ranked in about 1 second.
+
+**Two entry points** ([Use as an API](#use-as-an-api)). `select()` derives the price from the candidates and ranks them. `score()` reuses a price already derived, so new models can be added later at the same exchange rate.
+
 ## Create and Activate a Virtual Environment (recommended)
 
 For Linux/Mac:
