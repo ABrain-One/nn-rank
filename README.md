@@ -14,7 +14,7 @@ argument is `--alpha`, a coverage convention.
 1. [Overview](#-overview)
 2. [Installation](#create-and-activate-a-virtual-environment-recommended)
 3. [Usage examples](#usage-examples) and [flags](#flags)
-4. [Use as an API](#use-as-an-api)
+4. [API](#api)
 5. [The score](#the-score)
 6. [Verdict, band and regret](#read-the-verdict-before-the-ranking)
 7. [How many models are needed](#how-many-models-are-needed)
@@ -122,7 +122,7 @@ K-by-grid maximum on the matrix the rank spread already builds, so none of
 them is measurable in the total; on the runs where the jet supplies the price,
 400 bootstrap refits are skipped and the call gets faster.
 
-## Use as an API
+## API
 
 The API is **two functions**, and they are the two halves of one operation:
 **derive** a price from candidates, or **reuse** a price already derived.
