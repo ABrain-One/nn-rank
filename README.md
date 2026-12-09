@@ -453,7 +453,7 @@ If you find the NN-Rank project to be useful for your research, please consider 
 	journal = {SSRN},
 	volume  = {7683960},
 	url = {https://doi.org/10.2139/ssrn.7683960},
-	year={2026}	
+	year={2026},	
 	note = {Software: \url{https://github.com/ABrain-One/nn-rank}}
 }
 
